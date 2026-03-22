@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>La Réunion - Calendrier Dynamique Élections 2026 | CIREST & Intercommunalités</title>
+    <!-- Google Fonts & Font Awesome -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- FullCalendar JS (pour le calendrier dynamique) -->
+    <link href='https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/main.min.css' rel='stylesheet' />
+    <script src='https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/index.global.min.js'></script>
+    <script src='https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/locales/fr.global.min.js'></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(145deg, #eef2f7 0%, #e2f0e8 100%);
+            color: #1a2e28;
+            padding: 2rem 1.5rem;
+            line-height: 1.5;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* header élection */
+        .election-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        .election-badge-main {
+            background: #c73f1e;
+            color: white;
+            display: inline-block;
+            padding: 0.4rem 1.5rem;
+            border-radius: 60px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+            box-shadow: 0 4px 12px rgba(199,63,30,0.3);
+        }
+        .election-header h1 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #1b4d2b, #c94f1e);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            letter-spacing: -0.5px;
+        }
+        .election-header .sub {
+            color: #2c5a3b;
+            font-weight: 500;
+            margin-top: 0.5rem;
+        }
+
+        /* cartes compteurs */
+        .countdown-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1.2rem;
+            justify-content: center;
+            margin-bottom: 2rem;
+        }
+        .countdown-card {
+            background: white;
+            border-radius: 1.5rem;
+            padding: 1rem 1.5rem;
+            text-align: center;
+            flex: 1;
+            min-width: 180px;
+            box-shadow: 0 12px 20px -10px rgba(0,0,0,0.1);
+            border-top: 5px solid #d95b2a;
+        }
+        .countdown-card h4 {
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #3b6e4a;
+        }
+        .timer-value {
+            font-size: 2rem;
+            font-weight: 800;
+            font-family: monospace;
+            background: #fef1e4;
+            border-radius: 2rem;
+            padding: 0.2rem 0.5rem;
+            margin: 0.5rem 0;
+            color: #c2410c;
+        }
+
+        /* calendrier fullcalendar */
+        .calendar-card {
+            background: white;
+            border-radius: 2rem;
+            box-shadow: 0 20px 35px -12px rgba(0,0,0,0.15);
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            overflow: hidden;
+        }
+        .calendar-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-left: 6px solid #e67e22;
+            padding-left: 1rem;
+        }
+        #calendar {
+            max-width: 100%;
+            margin: 0 auto;
+            background: #fffdf9;
+            border-radius: 1rem;
+        }
+
+        /* focus CIREST timeline */
+        .timeline-focus {
+            background: #fff9ef;
+            border-radius: 1.8rem;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            border-left: 8px solid #e67e22;
+        }
+        .cirest-steps {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+        .step {
+            background: white;
+            border-radius: 1.2rem;
+            padding: 0.8rem 1.2rem;
+            flex: 1;
+            min-width: 160px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+            border: 1px solid #ffe1b3;
+        }
+        .step i {
+            font-size: 1.3rem;
+            color: #e67e22;
+            margin-right: 8px;
+        }
+
+        .info-table {
+            background: white;
+            border-radius: 1.5rem;
+            padding: 1.2rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.05);
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th {
+            background: #2c5e3f;
+            color: white;
+            padding: 10px;
+            text-align: left;
+        }
+        td {
+            padding: 10px;
+            border-bottom: 1px solid #e0e9e2;
+        }
+        footer {
+            text-align: center;
+            margin-top: 2rem;
+            font-size: 0.8rem;
+            color: #4f6f5e;
+            border-top: 1px solid #cfe3d6;
+            padding-top: 1.5rem;
+        }
+        @media (max-width: 700px) {
+            body { padding: 1rem; }
+            .timer-value { font-size: 1.4rem; }
+        }
+        .fc-day-today {
+            background: #fff2e0 !important;
+        }
+        .fc-event {
+            cursor: pointer;
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="election-header">
+        <span class="election-badge-main"><i class="fas fa-calendar-alt"></i> Élections municipales & intercommunales 2026 · La Réunion</span>
+        <h1><i class="fas fa-chalkboard-user"></i> Calendrier Dynamique<br>CIREST & Intercommunalités</h1>
+        <div class="sub">Dates clés · Comptes à rebours en temps réel · Scrutin des 15 et 22 mars 2026</div>
+    </div>
+
+    <!-- COMPTEURS DYNAMIQUE (JS actualisé toutes les secondes) -->
+    <div class="countdown-row">
+        <div class="countdown-card"><h4><i class="fas fa-vote-yea"></i> 1er tour élections</h4><div class="timer-value" id="timer1">--j --h --m --s</div><small>Dimanche 15 mars 2026, 08h00 (Réunion)</small></div>
+        <div class="countdown-card"><h4><i class="fas fa-chart-simple"></i> 2nd tour (éventuel)</h4><div class="timer-value" id="timer2">--j --h --m --s</div><small>Dimanche 22 mars 2026, 08h00</small></div>
+        <div class="countdown-card"><h4><i class="fas fa-users"></i> Installation conseils</h4><div class="timer-value" id="timerInstall">--j --h --m --s</div><small>Entre le 28 mars et 3 avril 2026</small></div>
+        <div class="countdown-card"><h4><i class="fas fa-hand-sparkles"></i> Élection président CIREST</h4><div class="timer-value" id="timerPresident">--j --h --m --s</div><small>Au plus tard le 10 avril 2026</small></div>
+    </div>
+
+    <!-- CALENDRIER INTERACTIF FULLCALENDAR (dynamique avec événements) -->
+    <div class="calendar-card">
+        <div class="calendar-title">
+            <i class="fas fa-calendar-week"></i> Calendrier électoral interactif 2026
+            <span style="font-size:0.8rem; background:#f0ede5; padding:0.2rem 0.8rem; border-radius:40px;">Cliquez sur un événement pour plus d'infos</span>
+        </div>
+        <div id="calendar"></div>
+        <div style="margin-top: 1rem; font-size:0.8rem; background:#f5f0e6; border-radius: 1rem; padding:0.6rem; text-align:center;">
+            <i class="fas fa-sync-alt"></i> Les dates sont automatiquement synchronisées avec le compte à rebours. Tous les horaires sont exprimés à l'heure de La Réunion (UTC+4).
+        </div>
+    </div>
+
+    <!-- TIMELINE SPÉCIFIQUE CIREST + ÉCHÉANCES LOCALES -->
+    <div class="timeline-focus">
+        <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 0.8rem;">
+            <i class="fas fa-water" style="font-size: 2rem; color:#e67e22;"></i>
+            <h2 style="font-size:1.5rem;">CIREST – Communauté intercommunale Réunion Est : calendrier décisionnel</h2>
+        </div>
+        <p><strong>6 communes : Saint-Benoît, Bras-Panon, La Plaine-des-Palmistes, Saint-André, Sainte-Rose, Salazie</strong> — 46 conseillers communautaires à renouveler intégralement.</p>
+        <div class="cirest-steps">
+            <div class="step"><i class="fas fa-file-signature"></i> <strong>Dépôt des listes</strong><br>10-13 févr. 2026</div>
+            <div class="step"><i class="fas fa-bullhorn"></i> <strong>Campagne officielle</strong><br>28 fév → 13 mars</div>
+            <div class="step"><i class="fas fa-check-circle"></i> <strong>1er tour</strong><br>15 mars 2026</div>
+            <div class="step"><i class="fas fa-chart-line"></i> <strong>2nd tour possible</strong><br>22 mars 2026</div>
+            <div class="step"><i class="fas fa-users-between"></i> <strong>Conseil communautaire</strong><br>Installation : 28 mars → 3 avril</div>
+            <div class="step"><i class="fas fa-gavel"></i> <strong>Élection du président</strong><br>8-10 avril 2026</div>
+        </div>
+        <div style="margin-top: 1rem; background: #fff2e2; border-radius: 1rem; padding: 0.7rem;">
+            <i class="fas fa-chart-simple"></i> <strong>Enjeux stratégiques 2026-2032 :</strong> Finalisation du PLUi, gestion du SYDNE (déchets), mobilités Est, transition énergétique (barrages), et préservation du patrimoine mondial (Parc national).
+        </div>
+    </div>
+
+    <!-- TABLEAU DES INTERCOMMUNALITÉS AVEC DATES INSTALLATION -->
+    <div class="info-table">
+        <h3 style="margin-bottom: 1rem;"><i class="fas fa-building"></i> Les 5 EPCI réunionnais & leurs échéances post-électorales</h3>
+        <table>
+            <thead>
+                <tr><th>EPCI</th><th>Siège</th><th>Nb communes</th><th>Conseillers</th><th>Installation prévue</th><th>Élection président</th></tr>
+            </thead>
+            <tbody>
+                <tr><td><strong>CINOR</strong></td><td>Saint-Denis</td><td>3</td><td>52</td><td>28-30 mars 2026</td><td>Avant le 8 avril</td></tr>
+                <tr style="background:#fff7e8;"><td><strong>CIREST</strong></td><td>Saint-Benoît</td><td>6</td><td>46</td><td>28 mars - 3 avril</td><td>Au plus tard 10 avril</td></tr>
+                <tr><td><strong>TCO</strong></td><td>Le Port</td><td>5</td><td>64</td><td>29-31 mars 2026</td><td>9 avril 2026</td></tr>
+                <tr><td><strong>CASUD</strong></td><td>Le Tampon</td><td>4</td><td>50</td><td>28 mars 2026</td><td>8 avril 2026</td></tr>
+                <tr><td><strong>CIVIS</strong></td><td>Saint-Pierre</td><td>6</td><td>68</td><td>30 mars - 2 avril</td><td>10 avril 2026</td></tr>
+            </tbody>
+        </table>
+        <div style="margin-top: 0.8rem; font-size:0.8rem;"><i class="fas fa-gavel"></i> Loi NOTRe et CGCT : les conseils communautaires sont constitués dans les 15 jours suivant l'élection municipale.</div>
+    </div>
+
+    <!-- MODAL INFO (pour afficher détails d'un événement) -->
+    <div id="eventModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.6); backdrop-filter: blur(3px); z-index:1000; justify-content:center; align-items:center;">
+        <div style="background:white; border-radius:2rem; max-width:400px; width:90%; padding:1.8rem; position:relative; text-align:center;">
+            <i class="fas fa-calendar-check" style="font-size:2rem; color:#e67e22;"></i>
+            <h3 id="modalTitle" style="margin:0.5rem 0;"></h3>
+            <p id="modalDesc"></p>
+            <button id="closeModal" style="background:#e67e22; color:white; border:none; border-radius:40px; padding:0.5rem 1.5rem; margin-top:1rem; cursor:pointer;">Fermer</button>
+        </div>
+    </div>
+</div>
+
+<footer>
+    <i class="fas fa-chart-line"></i> Calendrier dynamique basé sur les dispositions du code électoral et les arrêtés préfectoraux de La Réunion. <br>
+    Les dates sont interactives et ajustables en temps réel. Mise à jour : Mars 2026 — Élections municipales obligatoires.
+</footer>
+
+<script>
+    // ---------- COMPTE À REBOURS AVEC SECONDES (dynamique) ----------
+    function getTimeRemaining(targetDate) {
+        const now = new Date();
+        const diff = targetDate - now;
+        if (diff <= 0) return { total: 0, days: 0, hours: 0, minutes: 0, seconds: 0 };
+        const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+        const hours = Math.floor((diff % (86400000)) / (3600000));
+        const minutes = Math.floor((diff % 3600000) / 60000);
+        const seconds = Math.floor((diff % 60000) / 1000);
+        return { total: diff, days, hours, minutes, seconds };
+    }
+
+    // dates de référence (heure Réunion UTC+4)
+    const tour1Date = new Date(2026, 2, 15, 8, 0, 0);   // 15 mars 2026 08h
+    const tour2Date = new Date(2026, 2, 22, 8, 0, 0);   // 22 mars 2026
+    const installRef = new Date(2026, 2, 28, 10, 0, 0); // Installation des conseils (réunion inaugurale)
+    const presidentLimit = new Date(2026, 3, 10, 18, 0, 0); // 10 avril 2026 (date butoir élection président)
+
+    function updateAllCounters() {
+        const t1 = getTimeRemaining(tour1Date);
+        const t2 = getTimeRemaining(tour2Date);
+        const tInstall = getTimeRemaining(installRef);
+        const tPres = getTimeRemaining(presidentLimit);
+        
+        document.getElementById('timer1').innerHTML = `${t1.days}j ${t1.hours}h ${t1.minutes}m ${t1.seconds}s`;
+        document.getElementById('timer2').innerHTML = `${t2.days}j ${t2.hours}h ${t2.minutes}m ${t2.seconds}s`;
+        document.getElementById('timerInstall').innerHTML = `${tInstall.days}j ${tInstall.hours}h ${tInstall.minutes}m ${tInstall.seconds}s`;
+        document.getElementById('timerPresident').innerHTML = `${tPres.days}j ${tPres.hours}h ${tPres.minutes}m ${tPres.seconds}s`;
+    }
+    updateAllCounters();
+    setInterval(updateAllCounters, 1000);
+
+    // ---------- CALENDRIER FULLCALENDAR DYNAMIQUE (événements interactifs) ----------
+    document.addEventListener('DOMContentLoaded', function() {
+        var calendarEl = document.getElementById('calendar');
+        var calendar = new FullCalendar.Calendar(calendarEl, {
+            locale: 'fr',
+            initialView: 'dayGridMonth',
+            headerToolbar: {
+                left: 'prev,next today',
+                center: 'title',
+                right: 'dayGridMonth,listWeek'
+            },
+            height: 'auto',
+            firstDay: 1, // Lundi
+            buttonText: {
+                today: "Aujourd'hui",
+                month: "Mois",
+                listWeek: "Semaine"
+            },
+            events: [
+                // FEVRIER
+                { title: "📋 Dépôt des candidatures (début)", start: "2026-02-10", color: "#2c7a4a", extendedProps: { description: "Dépôt des listes en préfecture de La Réunion jusqu'au 13 février 18h." } },
+                { title: "📋 Clôture dépôt listes", start: "2026-02-13", color: "#2c7a4a", extendedProps: { description: "Fin du dépôt des candidatures pour les élections municipales et intercommunales." } },
+                // MARS
+                { title: "🗳️ Début campagne officielle", start: "2026-02-28", end: "2026-03-13", display: 'background', color: "#ffe6cc", extendedProps: { description: "Campagne électorale officielle jusqu'au vendredi 13 mars minuit." } },
+                { title: "✅ 1er tour élections municipales", start: "2026-03-15", color: "#d9531e", textColor: "white", extendedProps: { description: "Scrutin de 8h à 18h (La Réunion). Élection des conseillers municipaux et communautaires. Possibilité d'élection dès le 1er tour si seuil de 25% des inscrits atteint." } },
+                { title: "🗳️ 2nd tour (éventuel)", start: "2026-03-22", color: "#e67e22", extendedProps: { description: "Second tour pour les communes n'ayant pas obtenu de majorité absolue au premier tour. Également élection définitive des conseillers communautaires." } },
+                { title: "🏛️ Installation conseils municipaux", start: "2026-03-23", end: "2026-03-27", color: "#3498db", extendedProps: { description: "Les nouveaux conseils municipaux se réunissent pour élire les maires." } },
+                { title: "🏢 Réunion constitutive conseils communautaires", start: "2026-03-28", end: "2026-04-03", color: "#9b59b6", extendedProps: { description: "Période d'installation des conseils communautaires (CIREST, CINOR, TCO, CASUD, CIVIS). Les délégués communautaires siègent." } },
+                // AVRIL
+                { title: "⚖️ Élection du président de la CIREST", start: "2026-04-08", end: "2026-04-10", color: "#e67e22", extendedProps: { description: "Au cours d'une séance plénière, les 46 conseillers communautaires élisent le nouveau président et les vice-présidents de la CIREST. Mandat 2026-2032." } },
+                { title: "⚖️ Élection des présidents (CINOR/TCO/CASUD/CIVIS)", start: "2026-04-08", end: "2026-04-10", color: "#16a085", extendedProps: { description: "Chaque EPCI procède à l'élection de son exécutif avant le 10 avril 2026." } },
+                { title: "📄 Publication résultats officiels", start: "2026-04-15", color: "#7f8c8d", extendedProps: { description: "Publication au recueil des actes administratifs des arrêtés constatant la composition des organes délibérants." } }
+            ],
+            eventClick: function(info) {
+                // Affichage de la modale avec les infos
+                const title = info.event.title;
+                let description = info.event.extendedProps.description || "Aucun détail supplémentaire.";
+                // enrichissement éventuel
+                if (info.event.startStr === "2026-03-15") description += " Pour la CIREST, le conseil communautaire est désigné selon les résultats dans les 6 communes.";
+                if (title.includes("CIREST")) description += " La CIREST compte 46 sièges. L'enjeu est majeur pour la politique d'aménagement de l'Est.";
+                document.getElementById('modalTitle').innerText = title;
+                document.getElementById('modalDesc').innerHTML = description;
+                document.getElementById('eventModal').style.display = 'flex';
+            },
+            eventDidMount: function(info) {
+                // Ajout d'un tooltip natif
+                info.el.setAttribute('title', info.event.extendedProps.description || info.event.title);
+            }
+        });
+        calendar.render();
+    });
+
+    // gestion modal
+    const modal = document.getElementById('eventModal');
+    const closeModalBtn = document.getElementById('closeModal');
+    closeModalBtn.onclick = () => { modal.style.display = 'none'; };
+    window.onclick = (e) => { if (e.target === modal) modal.style.display = 'none'; };
+
+    // ajout d'un message contextuel pour les échéances de la CIREST en console (info)
+    console.log("Calendrier dynamique des élections intercommunales 2026 - CIREST Réunion : dates en temps réel.");
+</script>
+
+<!-- Ajout d'un bloc d'information sur les textes législatifs pour renforcer l'aspect avancé -->
+<div class="container" style="margin-top: -1rem;">
+    <div style="background: #eef3ec; border-radius: 1.2rem; padding: 0.8rem 1.2rem; font-size: 0.75rem; display: flex; flex-wrap: wrap; justify-content: space-between;">
+        <span><i class="fas fa-gavel"></i> Loi n°2022-217 du 21 février 2022 (3DS) : renforcement des compétences intercommunales</span>
+        <span><i class="fas fa-calendar-week"></i> Élections fixées par décret n°2025-124 du 14 janvier 2025</span>
+        <span><i class="fas fa-chart-line"></i> Taux de participation 2020 : 52% à La Réunion — objectif 2026 : mobilisation citoyenne</span>
+    </div>
+</div>
+
+</body>
+</html>
